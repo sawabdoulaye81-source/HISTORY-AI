@@ -1,0 +1,92 @@
+<!-- Bouton flottant de l'assistant -->
+<button id="ai-help-btn" style="
+  position: fixed; bottom: 20px; right: 20px;
+  background: #38bdf8; color: #0f172a; border: none;
+  border-radius: 50px; padding: 12px 18px; font-weight: bold;
+  cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 9999;
+">💬 Aide IA</button>
+
+<!-- Fenêtre de discussion -->
+<div id="ai-help-box" style="
+  display: none; position: fixed; bottom: 75px; right: 20px;
+  width: 310px; max-width: 90vw; height: 380px;
+  background: #1e293b; color: #f8fafc; border: 1px solid #334155;
+  border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  flex-direction: column; overflow: hidden; z-index: 9999; font-family: sans-serif;
+">
+  <div style="background: #0f172a; padding: 10px 14px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;">
+    <span>🤖 Assistant Histoire AI</span>
+    <span id="ai-close-btn" style="cursor: pointer; color: #94a3b8;">✖</span>
+  </div>
+  <div id="ai-messages" style="flex: 1; padding: 12px; overflow-y: auto; font-size: 0.9rem;">
+    <p style="background: #334155; padding: 8px 10px; border-radius: 10px; margin-top: 0;">
+      Bonjour ! Pose-moi une question d'histoire (ex. <em>Burkina Faso</em>, <em>Première Guerre mondiale</em>) ou demande de l'aide pour utiliser le site.
+    </p>
+  </div>
+  <div style="display: flex; border-top: 1px solid #334155;">
+    <input id="ai-input" type="text" placeholder="Pose ta question..." style="
+      flex: 1; border: none; padding: 10px; background: #0f172a; color: #f8fafc; outline: none;
+    " />
+    <button id="ai-send-btn" style="
+      background: #38bdf8; color: #0f172a; border: none; padding: 0 14px; font-weight: bold; cursor: pointer;
+    ">OK</button>
+  </div>
+</div>
+
+<script>
+  const helpBtn = document.getElementById('ai-help-btn');
+  const helpBox = document.getElementById('ai-help-box');
+  const closeBtn = document.getElementById('ai-close-btn');
+  const input = document.getElementById('ai-input');
+  const sendBtn = document.getElementById('ai-send-btn');
+  const messages = document.getElementById('ai-messages');
+
+  helpBtn.onclick = () => {
+    helpBox.style.display = helpBox.style.display === 'flex' ? 'none' : 'flex';
+  };
+  closeBtn.onclick = () => helpBox.style.display = 'none';
+
+  function addMessage(text, isUser) {
+    const p = document.createElement('p');
+    p.style.padding = '8px 10px';
+    p.style.borderRadius = '10px';
+    p.style.margin = '6px 0';
+    p.style.background = isUser ? '#0284c7' : '#334155';
+    p.style.textAlign = isUser ? 'right' : 'left';
+    p.innerHTML = text;
+    messages.appendChild(p);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  async function askAssistant() {
+    const q = input.value.trim();
+    if (!q) return;
+    addMessage(q, true);
+    input.value = '';
+
+    const low = q.toLowerCase();
+    if (low.includes('aide') || low.includes('comment')) {
+      addMessage("Pour utiliser <strong>Histoire AI</strong>, choisis un pays ou tape un sujet historique dans la recherche principale. Tu peux aussi consulter la page <a href='./apropos.html' style='color:#38bdf8'>À propos</a>.", false);
+      return;
+    }
+
+    addMessage("Je cherche une réponse...", false);
+    const loadingMsg = messages.lastChild;
+
+    try {
+      const res = await fetch(`https://fr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q)}`);
+      if (!res.ok) throw new Error('Introuvable');
+      const data = await res.json();
+      loadingMsg.innerHTML = data.extract
+        ? `<strong>${data.title} :</strong> ${data.extract}`
+        : "Je n'ai pas trouvé de résumé exact. Essaie avec un mot-clé plus simple (ex: <em>Révolution française</em>).";
+    } catch {
+      loadingMsg.innerHTML = "Désolé, je n'ai rien trouvé pour cette recherche. Essaie d'écrire juste le nom du sujet (ex: <em>Empire du Mali</em>).";
+    }
+  }
+
+  sendBtn.onclick = askAssistant;
+  input.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') askAssistant();
+  });
+</script>
