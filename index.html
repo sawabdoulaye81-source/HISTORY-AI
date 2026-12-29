@@ -151,8 +151,8 @@
 
         <section class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <h2>Résumé & limites</h2>
-            <a id="wiki-link" href="#" target="_blank" rel="noopener" class="muted" style="display:none;">Voir sur Wikipédia ↗</a>
+            <h2>Résumé &amp; limites</h2>
+            <a id="wiki-link" href="#" target="_blank" rel="noopener noreferrer" class="muted" style="display:none;">Voir sur Wikipédia ↗</a>
           </div>
           <div id="summary-box" class="summary">Lance une recherche pour afficher le résumé historique.</div>
           <p class="muted" style="margin:10px 0 0;">
@@ -260,6 +260,12 @@
       let currentExtract = '';
       let sentences = [];
 
+      function escapeHTML(value = '') {
+        return String(value).replace(/[&<>"']/g, c => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+      }
+
       // Skins
       const savedSkin = localStorage.getItem(SKIN_KEY) || 'cyber';
       document.body.dataset.skin = savedSkin;
@@ -269,7 +275,7 @@
         localStorage.setItem(SKIN_KEY, skinSelect.value);
       };
 
-      // Session locale (hash SHA-256 pour ne pas garder de mot de passe brut)
+      // Session locale (empreinte SHA-256 côté client uniquement)
       async function sha256(text) {
         const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
         return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -376,10 +382,11 @@
           sentences = currentExtract.split(/(?<=[.!?])\s+/).filter(s => s.length > 20);
           const dateMatch = currentExtract.match(/\b(1\d{3}|20\d{2}|[IVXLCDM]+\s*siècle)\b/i);
 
-          summaryBox.innerHTML = `
-            <strong>${data.title || query}</strong>${dateMatch ? ` — <em>${dateMatch[0]}</em>` : ''}<br/>
-            ${sentences.slice(0, 3).join(' ') || 'Aucun résumé disponible.'}
-          `;
+          const safeTitle = escapeHTML(data.title || query);
+          const safeDate = dateMatch ? ` — <em>${escapeHTML(dateMatch[0])}</em>` : '';
+          const safeExtract = escapeHTML(sentences.slice(0, 3).join(' ') || 'Aucun résumé disponible.');
+          summaryBox.innerHTML = `<strong>${safeTitle}</strong>${safeDate}<br/>${safeExtract}`;
+
           if (data.content_urls?.desktop?.page) {
             wikiLink.href = data.content_urls.desktop.page;
             wikiLink.style.display = 'inline';
@@ -415,7 +422,7 @@
           const score = words.reduce((acc, w) => acc + (low.includes(w) ? 1 : 0), 0);
           if (score > bestScore) { bestScore = score; best = s; }
         }
-        qaOutput.innerHTML = `${best}<br><span class="muted">Basé uniquement sur l’extrait affiché — à recouper.</span>`;
+        qaOutput.innerHTML = `${escapeHTML(best)}<br><span class="muted">Basé uniquement sur l’extrait affiché — à recouper.</span>`;
       }
       qaBtn.onclick = answerQuestion;
       qaInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') answerQuestion(); });
