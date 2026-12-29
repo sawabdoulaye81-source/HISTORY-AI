@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>À propos — Histoire AI (v3)</title>
+  <style>
+    :root {
+      --bg: #0b1120; --bg-2: #101930; --card: #131c31; --text: #f1f5f9;
+      --muted: #94a3b8; --border: #26344f; --accent: #38bdf8; --gold: #eab308;
+      --glow: rgba(56, 189, 248, 0.14); --radius: 18px; --trans: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body[data-skin="cyber"] { --bg:#090d1a; --bg-2:#141230; --card:#121a33; --text:#f1f5f9; --muted:#9fb0d6; --border:#293866; --accent:#3b82f6; --gold:#a855f7; --glow:rgba(168,85,247,.18); }
+    body[data-skin="antiquite"] { --bg:#1a140e; --bg-2:#241b12; --card:#281f16; --text:#f5ebd6; --muted:#cbb799; --border:#4a3928; --accent:#c2823a; --gold:#eab308; --glow:rgba(234,179,8,.16); }
+    body[data-skin="vintage"] { --bg:#151815; --bg-2:#1f241f; --card:#222622; --text:#e7e5dc; --muted:#a3a89e; --border:#3a403a; --accent:#84cc16; --gold:#d4a359; --glow:rgba(132,204,22,.14); }
+    body[data-skin="burkina"] { --bg:#160c0e; --bg-2:#221115; --card:#261418; --text:#fff7ed; --muted:#e2b8b0; --border:#4d242c; --accent:#22c55e; --gold:#facc15; --glow:rgba(34,197,94,.16); }
+    body[data-mode="light"] { --bg:#f4f6fb; --bg-2:#e9eef8; --card:#fff; --text:#0f172a; --muted:#475569; --border:#dbe3f0; --glow:rgba(37,99,235,.08); }
+    body[data-mode="light"][data-skin="antiquite"] { --bg:#f6efe2; --bg-2:#ede2ce; --card:#fffaf0; --text:#2a1f14; --muted:#6b563f; --border:#dcc7a6; }
+    body[data-mode="light"][data-skin="vintage"] { --bg:#f1f2ec; --bg-2:#e4e7de; --card:#fbfcf8; --text:#1c221c; --muted:#556055; --border:#cdd4c8; }
+    body[data-mode="light"][data-skin="burkina"] { --bg:#fbf4f4; --bg-2:#f4e6e8; --card:#fff; --text:#241014; --muted:#6c434b; --border:#e5c6cb; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at 12% 8%, var(--glow), transparent 42%), linear-gradient(180deg, var(--bg), var(--bg-2));
+      color: var(--text); min-height: 100vh; transition: background var(--trans), color var(--trans); overflow-x: hidden;
+    }
+    .wrap { max-width: 1000px; margin: 0 auto; padding: 20px; }
+    header.topbar, .card, .hero { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
+    header.topbar { display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; padding:16px 20px; }
+    .brand { display:flex; align-items:center; gap:14px; }
+    .book-badge { width:52px; height:52px; border-radius:14px; border:2px solid var(--gold); background:rgba(234,179,8,.12); display:grid; place-items:center; color:var(--gold); font-size:1.35rem; }
+    .brand h1 { margin:0; font-size:1.35rem; }
+    .brand p { margin:2px 0 0; font-size:.85rem; color:var(--muted); }
+    .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    select, button, .nav-link { font:inherit; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); padding:10px 12px; text-decoration:none; }
+    button, .nav-link { cursor:pointer; font-weight:600; display:inline-flex; align-items:center; gap:7px; }
+    button.primary { background:var(--gold); color:#0f172a; border-color:transparent; }
+    button.ghost, .nav-link { background:transparent; }
+
+    .hero { margin-top:18px; padding:26px 24px; }
+    .hero h2 { margin:0 0 8px; font-size:clamp(1.5rem,3.4vw,2.15rem); color:var(--gold); }
+    .hero p { margin:0; color:var(--muted); line-height:1.6; }
+
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:18px; }
+    @media (max-width:740px) { .grid { grid-template-columns:1fr; } }
+    .card { padding:20px; }
+    .card h3 { margin:0 0 10px; color:var(--gold); font-size:1.08rem; }
+    .card p, .card li { color:var(--muted); line-height:1.6; font-size:.93rem; }
+    .card ul { margin:0; padding-left:18px; }
+    .pill { display:inline-block; padding:4px 10px; border-radius:999px; border:1px solid var(--border); background:var(--bg); color:var(--accent); font-size:.8rem; font-weight:600; margin:3px 4px 3px 0; }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+    .notice { margin-top:14px; padding:12px 14px; border-radius:12px; background:var(--bg); border:1px solid var(--border); color:var(--muted); font-size:.88rem; }
+    footer { text-align:center; color:var(--muted); font-size:.82rem; padding:24px 10px; }
+  </style>
+</head>
+<body id="top" data-version="v3" data-skin="cyber" data-mode="dark">
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="book-badge" aria-hidden="true">📚</div>
+        <div>
+          <h1>Histoire AI</h1>
+          <p>À propos du projet &amp; des sources (v3)</p>
+        </div>
+      </div>
+      <div class="controls">
+        <a class="nav-link" href="./index-v2.html">← Retour à l'accueil (v3)</a>
+        <select id="skin-select" aria-label="Thème">
+          <option value="cyber">Thème : Cyber</option>
+          <option value="antiquite">Thème : Antiquité</option>
+          <option value="vintage">Thème : Vintage</option>
+          <option value="burkina">Thème : Burkina</option>
+        </select>
+        <button id="mode-btn" class="ghost" type="button"><span id="mode-label">Clair</span></button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h2>À propos d'Histoire AI (v3)</h2>
+      <p>
+        Histoire AI est un outil web pédagogique pensé pour explorer l'histoire — notamment l'histoire comparée
+        de plusieurs pays (comme le Mali, le Burkina Faso, la France ou l'Égypte) — en croisant plusieurs sources
+        avec une normalisation rapide des fautes courantes et de la casse.
+      </p>
+      <div class="actions">
+        <a class="nav-link" href="./index-v2.html" style="background:var(--gold);color:#0f172a;border-color:transparent;">Lancer une recherche (v3)</a>
+        <a class="nav-link" href="https://github.com/sawabdoulaye81-source/HISTORY-AI" target="_blank" rel="noopener noreferrer">Dépôt GitHub ↗</a>
+        <a class="nav-link" href="https://sawabdoulaye81-source.github.io/HISTORY-AI/?v=3" target="_blank" rel="noopener noreferrer">GitHub Pages ↗</a>
+      </div>
+      <div class="notice">
+        Astuce cache : si le bouton « Retour à l'accueil » affiche une ancienne version, vérifie que <code>index-v2.html</code> à la racine du dépôt correspond bien à <code>index-v3.html</code>, puis recharge avec <strong>Ctrl+F5</strong>.
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h3>Sources &amp; API utilisées</h3>
+        <ul>
+          <li><strong>Wikipédia (fr.wikipedia.org) :</strong> fonctionne sans clé API, avec détection multi-pays et extraits résumés.</li>
+          <li><strong>Google Custom Search API :</strong> résultats Web élargis (nécessite une clé API + un ID moteur <code>cx</code> dans <em>Paramètres API</em>).</li>
+          <li><strong>YouTube Data v3 :</strong> vidéos documentaires et explicatives (clé optionnelle).</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h3>Confidentialité &amp; stockage local</h3>
+        <p>
+          Aucune base de données externe n'est gérée par le site. Les préférences (thème, mode clair/sombre,
+          session locale et notes) restent dans <code>localStorage</code>, et les clés API saisies restent dans
+          <code>sessionStorage</code> pour l'onglet courant.
+        </p>
+      </section>
+
+      <section class="card">
+        <h3>Fonctions clés</h3>
+        <div>
+          <span class="pill">Recherche multi-pays</span>
+          <span class="pill">Correction &amp; casse</span>
+          <span class="pill">Q&amp;R sur extraits</span>
+          <span class="pill">Mini-quiz</span>
+          <span class="pill">4 thèmes visuels</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Méthode &amp; vigilance</h3>
+        <p>
+          Les résumés automatiques et résultats de recherche peuvent contenir des approximations ou des omissions.
+          Pense toujours à vérifier les dates, contextes et sources primaires avant de réutiliser une information.
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <footer>Histoire AI (v3) · <a href="#top" style="color:var(--accent);">Remonter en haut</a> · Vérifie toujours les dates et sources.</footer>
+
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+      const SKIN_KEY = 'histoire_ai_skin', MODE_KEY = 'histoire_ai_mode';
+      const savedSkin = localStorage.getItem(SKIN_KEY) || 'cyber';
+      document.body.dataset.skin = savedSkin;
+      $('skin-select').value = savedSkin;
+      $('skin-select').onchange = () => {
+        document.body.dataset.skin = $('skin-select').value;
+        localStorage.setItem(SKIN_KEY, $('skin-select').value);
+      };
+      const applyMode = m => {
+        document.body.dataset.mode = m;
+        localStorage.setItem(MODE_KEY, m);
+        $('mode-label').textContent = m === 'dark' ? 'Clair' : 'Sombre';
+      };
+      applyMode(localStorage.getItem(MODE_KEY) || 'dark');
+      $('mode-btn').onclick = () => applyMode(document.body.dataset.mode === 'dark' ? 'light' : 'dark');
+    })();
+  </script>
+</body>
+</html>
