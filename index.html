@@ -27,7 +27,7 @@
     }
     .progress-bar { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: linear-gradient(90deg, var(--accent), var(--gold)); z-index: 100; transition: width .2s ease; }
     .wrap { max-width: 1120px; margin: 0 auto; padding: 20px; }
-    header.topbar, .hero, .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
+    header.topbar, .hero, .card, .summary-panel, .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
     header.topbar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; padding: 16px 20px; }
     .brand { display: flex; align-items: center; gap: 14px; }
     .book-badge { width: 48px; height: 48px; border-radius: 14px; border: 2px solid var(--gold); background: rgba(234,179,8,.12); display: grid; place-items: center; font-weight: 800; color: var(--gold); }
@@ -40,6 +40,7 @@
     }
     button { cursor: pointer; font-weight: 600; }
     button.primary { background: var(--accent); color: #06101d; border-color: transparent; }
+    button.danger { background: rgba(220,38,38,.18); color: #fca5a5; border-color: #dc2626; }
     a { color: var(--accent); }
     .hero { margin-top: 18px; padding: 22px; }
     .search-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 12px; }
@@ -50,6 +51,35 @@
     .settings { margin-top: 14px; padding: 16px; border-radius: 14px; border: 1px dashed var(--border); display: none; }
     .settings.open { display: block; }
     .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+
+    /* Modale des paramètres de connexion */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: none;
+      align-items: center; justify-content: center; padding: 20px; z-index: 200;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box { width: 100%; max-width: 420px; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+    .modal-box h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+    .field label { font-size: .86rem; color: var(--muted); }
+    .check-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: .9rem; color: var(--muted); }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+    .user-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--gold); color: var(--gold); font-size: .88rem; font-weight: 600; background: rgba(234,179,8,.1); cursor: pointer; }
+
+    /* Panneau de résumé illustré */
+    .summary-panel {
+      margin-top: 18px; padding: 20px; display: none;
+      border-color: var(--gold); box-shadow: 0 8px 28px rgba(0,0,0,.22);
+    }
+    .summary-panel.visible { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 780px) { .summary-panel.visible { grid-template-columns: 1fr; } }
+    .summary-title { margin: 0 0 10px; font-size: 1.25rem; color: var(--gold); display: flex; align-items: center; gap: 8px; }
+    .summary-text { line-height: 1.6; font-size: .96rem; margin: 0 0 12px; }
+    .summary-meta { font-size: .86rem; color: var(--muted); }
+    .summary-photos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .summary-photos a { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-2); }
+    .summary-photos img { width: 100%; height: 115px; object-fit: cover; display: block; }
+
     .grid { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
     .card { padding: 18px; }
     .card h2 { margin: 0 0 10px; font-size: 1.08rem; }
@@ -71,7 +101,7 @@
         <div class="book-badge">AI</div>
         <div>
           <h1>Histoire AI</h1>
-          <p>Photos réelles, Google Custom Search &amp; YouTube</p>
+          <p>Explore le passé. Comprends le présent.</p>
         </div>
       </div>
       <div class="controls">
@@ -83,6 +113,7 @@
         </select>
         <button id="mode-btn" type="button">Mode clair</button>
         <button id="settings-btn" type="button">Paramètres API</button>
+        <button id="login-btn" type="button">Connexion</button>
         <a href="./apropos.html">À propos</a>
       </div>
     </header>
@@ -113,9 +144,19 @@
       </div>
     </section>
 
+    <!-- Panneau de résumé illustré -->
+    <section class="summary-panel" id="summary-panel" aria-live="polite">
+      <div>
+        <h2 class="summary-title" id="summary-title">Résumé de la recherche</h2>
+        <p class="summary-text" id="summary-text"></p>
+        <div class="summary-meta" id="summary-meta"></div>
+      </div>
+      <div class="summary-photos" id="summary-photos"></div>
+    </section>
+
     <main class="grid">
       <section class="card">
-        <h2>Photos réelles</h2>
+        <h2>Photos réelles (Wikimedia Commons)</h2>
         <div id="photo-results" class="muted">Lance une recherche pour afficher des photos réelles.</div>
       </section>
       <section class="card">
@@ -138,6 +179,33 @@
     </footer>
   </div>
 
+  <!-- Fenêtre des paramètres de connexion -->
+  <div class="modal-overlay" id="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <div class="modal-box">
+      <h2 id="login-title">Paramètres de connexion</h2>
+      <p class="muted" id="login-subtitle" style="margin:0;">Connecte-toi pour enregistrer ton profil localement sur cet appareil.</p>
+      <form id="login-form">
+        <div class="field">
+          <label for="user-name">Nom d'utilisateur</label>
+          <input id="user-name" type="text" placeholder="Ex. : Abdoulaye" required />
+        </div>
+        <div class="field">
+          <label for="user-email">Adresse e-mail</label>
+          <input id="user-email" type="email" placeholder="exemple@email.com" required />
+        </div>
+        <label class="check-row">
+          <input id="remember-me" type="checkbox" checked />
+          Rester connecté sur cet appareil
+        </label>
+        <div class="modal-actions">
+          <button class="danger" id="logout-btn" type="button" style="display:none; margin-right:auto;">Déconnexion</button>
+          <button id="cancel-login" type="button">Fermer</button>
+          <button class="primary" type="submit">Se connecter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     const $ = (id) => document.getElementById(id);
     const bar = $("progress");
@@ -152,6 +220,7 @@
     const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     const stripTags = (s) => String(s || "").replace(/<[^>]*>/g, "");
 
+    // Thème & mode
     const savedSkin = localStorage.getItem("hist_skin") || "cyber";
     const savedMode = localStorage.getItem("hist_mode") || "dark";
     document.body.dataset.skin = savedSkin;
@@ -170,6 +239,64 @@
       $("mode-btn").textContent = next === "dark" ? "Mode clair" : "Mode sombre";
     });
 
+    // Paramètres de connexion
+    const getUser = () => {
+      try {
+        return JSON.parse(localStorage.getItem("hist_user") || sessionStorage.getItem("hist_user") || "null");
+      } catch { return null; }
+    };
+
+    const renderAuthUI = () => {
+      const user = getUser();
+      const btn = $("login-btn");
+      if (user) {
+        btn.textContent = "👤 " + user.name;
+        btn.className = "user-pill";
+        $("user-name").value = user.name || "";
+        $("user-email").value = user.email || "";
+        $("login-subtitle").textContent = "Connecté en tant que " + user.email;
+        $("logout-btn").style.display = "inline-block";
+      } else {
+        btn.textContent = "Connexion";
+        btn.className = "";
+        $("user-name").value = "";
+        $("user-email").value = "";
+        $("login-subtitle").textContent = "Connecte-toi pour enregistrer ton profil localement sur cet appareil.";
+        $("logout-btn").style.display = "none";
+      }
+    };
+    renderAuthUI();
+
+    $("login-btn").addEventListener("click", () => $("login-modal").classList.add("open"));
+    $("cancel-login").addEventListener("click", () => $("login-modal").classList.remove("open"));
+    $("login-modal").addEventListener("click", (e) => {
+      if (e.target === $("login-modal")) $("login-modal").classList.remove("open");
+    });
+
+    $("login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = { name: $("user-name").value.trim(), email: $("user-email").value.trim() };
+      localStorage.removeItem("hist_user");
+      sessionStorage.removeItem("hist_user");
+      if ($("remember-me").checked) {
+        localStorage.setItem("hist_user", JSON.stringify(user));
+      } else {
+        sessionStorage.setItem("hist_user", JSON.stringify(user));
+      }
+      renderAuthUI();
+      $("login-modal").classList.remove("open");
+      setStatus("Connecté en tant que " + user.name + ".", "ok");
+    });
+
+    $("logout-btn").addEventListener("click", () => {
+      localStorage.removeItem("hist_user");
+      sessionStorage.removeItem("hist_user");
+      renderAuthUI();
+      $("login-modal").classList.remove("open");
+      setStatus("Déconnexion effectuée.", "ok");
+    });
+
+    // Paramètres API
     $("settings-btn").addEventListener("click", () => $("settings").classList.toggle("open"));
     const loadKeys = () => {
       $("google-key").value = sessionStorage.getItem("g_key") || "";
@@ -199,7 +326,40 @@
       return data;
     }
 
+    async function fetchSummary(q) {
+      const panel = $("summary-panel");
+      $("summary-title").textContent = "Résumé de la recherche : " + q;
+      $("summary-text").textContent = "Chargement de la synthèse...";
+      $("summary-meta").textContent = "";
+      panel.classList.add("visible");
+
+      try {
+        const searchUrl = `https://fr.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=1&utf8=&format=json&origin=*`;
+        const searchData = await fetchJsonSafe(searchUrl);
+        const topTitle = searchData?.query?.search?.[0]?.title;
+
+        if (!topTitle) {
+          $("summary-text").textContent = `Aucun résumé direct trouvé pour « ${q} ». Consulte les photos, résultats Web et vidéos ci-dessous.`;
+          return;
+        }
+
+        const sumUrl = `https://fr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topTitle.replace(/ /g, "_"))}`;
+        const sumData = await fetchJsonSafe(sumUrl);
+        const extract = sumData?.extract || "";
+        const pageUrl = sumData?.content_urls?.desktop?.page || "";
+
+        $("summary-title").textContent = "Résumé : " + (sumData?.title || topTitle);
+        $("summary-text").textContent = extract || "Résumé indisponible pour ce sujet.";
+        $("summary-meta").innerHTML = pageUrl
+          ? `Source de synthèse : <a href="${esc(pageUrl)}" target="_blank" rel="noopener">lire la fiche complète</a>`
+          : "";
+      } catch (err) {
+        $("summary-text").textContent = `Impossible de charger le résumé (${err.message}).`;
+      }
+    }
+
     async function searchPhotos(q) {
+      $("summary-photos").innerHTML = "";
       try {
         const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(q)}&gsrlimit=10&prop=imageinfo&iiprop=url|thumburl&iiurlwidth=480&format=json&origin=*`;
         const data = await fetchJsonSafe(url);
@@ -211,6 +371,11 @@
           })
           .filter((p) => /\.(jpe?g|png|webp)(\?|$)/i.test(p.imgUrl))
           .slice(0, 6);
+
+        $("summary-photos").innerHTML = pages.slice(0, 4).map((p) => `
+          <a href="${esc(p.fullUrl)}" target="_blank" rel="noopener" title="${esc(p.title)}">
+            <img src="${esc(p.imgUrl)}" alt="${esc(p.title)}" loading="lazy" onerror="this.closest('a').style.display='none'" />
+          </a>`).join("");
 
         $("photo-results").innerHTML = pages.length
           ? `<div class="photo-grid">${pages.map((p) => `
@@ -279,9 +444,9 @@
       const a = normalizeQuery($("country-a").value);
       const b = normalizeQuery($("country-b").value);
       const q = [base, a, b].filter(Boolean).join(" ");
-      setProgress(35);
+      setProgress(30);
       setStatus("Recherche en cours...", "ok");
-      await Promise.allSettled([searchPhotos(q), searchGoogle(q), searchYouTube(q)]);
+      await Promise.allSettled([fetchSummary(q), searchPhotos(q), searchGoogle(q), searchYouTube(q)]);
       setProgress(100);
       setStatus("Recherche terminée pour : " + q, "ok");
       setTimeout(() => setProgress(0), 600);
