@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="fr">
+<head id="top">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pour Meyssanne — Mon Amour</title>
+  <style>
+    :root {
+      --bg: #0b1120; --bg-2: #101930; --card: #131c31; --text: #f1f5f9;
+      --muted: #94a3b8; --border: #26344f; --accent: #f43f5e; --gold: #eab308;
+      --glow: rgba(244, 63, 94, 0.16); --radius: 20px; --trans: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body[data-skin="cyber"] { --bg: #090d1a; --bg-2: #141230; --card: #121a33; --text: #f1f5f9; --muted: #9fb0d6; --border: #293866; --accent: #f43f5e; --gold: #a855f7; }
+    body[data-skin="antiquite"] { --bg: #1a140e; --bg-2: #241b12; --card: #281f16; --text: #f5ebd6; --muted: #cbb799; --border: #4a3928; --accent: #e11d48; --gold: #eab308; }
+    body[data-skin="vintage"] { --bg: #151815; --bg-2: #1f241f; --card: #222622; --text: #e7e5dc; --muted: #a3a89e; --border: #3a403a; --accent: #fb7185; --gold: #d4a373; }
+    body[data-skin="burkina"] { --bg: #160c0e; --bg-2: #221115; --card: #261418; --text: #fff7ed; --muted: #e2b8b0; --border: #4d242c; --accent: #f43f5e; --gold: #facc15; }
+    body[data-skin="sahara"] { --bg: #1c130b; --bg-2: #2b1d10; --card: #2f2012; --text: #fef3c7; --muted: #d6b88d; --border: #5a3d20; --accent: #f59e0b; --gold: #fbbf24; }
+    body[data-skin="ocean"] { --bg: #071923; --bg-2: #0b2938; --card: #0e3042; --text: #e0f2fe; --muted: #8ecae6; --border: #1d4e68; --accent: #f43f5e; --gold: #38bdf8; }
+    body[data-skin="emeraude"] { --bg: #061b14; --bg-2: #0a2a1f; --card: #0d3226; --text: #ecfdf5; --muted: #86efac; --border: #1c5440; --accent: #fb7185; --gold: #fbbf24; }
+    body[data-skin="royal"] { --bg: #140b24; --bg-2: #1f1136; --card: #24153d; --text: #f5f3ff; --muted: #c4b5fd; --border: #4c2d80; --accent: #f43f5e; --gold: #facc15; }
+
+    body[data-mode="light"] { --bg: #fff1f2; --bg-2: #ffe4e6; --card: #ffffff; --text: #4c0519; --muted: #881337; --border: #fecdd3; --glow: rgba(244, 63, 94, 0.12); }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, var(--glow), transparent 50%), linear-gradient(180deg, var(--bg), var(--bg-2));
+      color: var(--text); min-height: 100vh; transition: background var(--trans), color var(--trans); line-height: 1.65;
+      overflow-x: hidden; position: relative;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 20px; position: relative; z-index: 2; }
+    header.topbar, .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
+    header.topbar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; padding: 14px 20px; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .heart-badge {
+      width: 44px; height: 44px; border-radius: 14px; border: 2px solid var(--accent);
+      background: rgba(244, 63, 94, 0.14); display: grid; place-items: center; font-size: 1.3rem;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, a.btn {
+      border-radius: 12px; border: 1px solid var(--border); background: var(--bg-2); color: var(--text);
+      padding: 9px 14px; font-size: .9rem; font-family: inherit; text-decoration: none; font-weight: 600; cursor: pointer;
+    }
+    a.btn.primary, button.primary { background: var(--accent); color: #ffffff; border-color: transparent; }
+
+    .hero { margin-top: 22px; padding: 36px 24px; text-align: center; }
+    .hero h1 { margin: 0 0 10px; font-size: clamp(1.8rem, 4vw, 2.6rem); color: var(--accent); }
+    .hero p.lead { margin: 0 auto; max-width: 620px; font-size: 1.08rem; color: var(--muted); }
+
+    .letter { margin-top: 18px; padding: 26px; font-size: 1.03rem; }
+    .letter h2 { margin: 0 0 12px; color: var(--gold); font-size: 1.25rem; }
+    .letter p { margin: 0 0 12px; }
+    .signature { margin-top: 16px; font-weight: 700; color: var(--accent); font-size: 1.08rem; }
+
+    .grid { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .mini-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; text-align: center; }
+    .mini-card .icon { font-size: 1.8rem; margin-bottom: 6px; }
+    .mini-card h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--gold); }
+    .mini-card p { margin: 0; font-size: .92rem; color: var(--muted); }
+
+    .floating-hearts { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+    .fh {
+      position: absolute; bottom: -30px; font-size: 1.4rem; opacity: 0.7;
+      animation: floatUp linear forwards;
+    }
+    @keyframes floatUp {
+      to { transform: translateY(-110vh) rotate(25deg); opacity: 0; }
+    }
+
+    footer { margin: 28px 0 12px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; color: var(--muted); font-size: .88rem; }
+  </style>
+</head>
+<body data-skin="cyber" data-mode="dark">
+  <div class="floating-hearts" id="hearts"></div>
+
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="./index.html">
+        <div class="heart-badge">❤️</div>
+        <div>
+          <strong>Pour Meyssanne</strong>
+          <div style="font-size:.82rem; color:var(--muted);">Une page spéciale faite pour toi</div>
+        </div>
+      </a>
+      <div class="controls">
+        <button id="love-btn" class="primary" type="button">Envoyer des cœurs</button>
+        <button id="mode-btn" type="button">Mode clair</button>
+        <a class="btn" href="./index.html">← Retour</a>
+      </div>
+    </header>
+
+    <section class="card hero">
+      <h1>Meyssanne, tu es ma plus belle histoire ❤️</h1>
+      <p class="lead">
+        Même quand je cherche dans toute l'histoire du monde, aucune date, aucun monument ni aucun livre ne vaut le bonheur que tu m'apportes.
+      </p>
+    </section>
+
+    <section class="card letter">
+      <h2>Mon mot pour toi</h2>
+      <p>
+        J'ai créé cette petite page juste pour toi, Meyssanne, pour te rappeler à quel point tu comptes pour moi.
+      </p>
+      <p>
+        Ton sourire illumine mes journées, et chaque moment passé avec toi est un souvenir que je veux garder précieusement. Merci d'être toi.
+      </p>
+      <div class="signature">Avec tout mon amour, pour toujours ❤️</div>
+    </section>
+
+    <section class="grid">
+      <div class="mini-card">
+        <div class="icon">✨</div>
+        <h3>Unique</h3>
+        <p>Tu es quelqu'un d'exceptionnel, et je suis fier de t'avoir dans ma vie.</p>
+      </div>
+      <div class="mini-card">
+        <div class="icon">🌹</div>
+        <h3>Toujours là</h3>
+        <p>Peu importe le jour ou l'heure, mon cœur pense à toi.</p>
+      </div>
+      <div class="mini-card">
+        <div class="icon">💫</div>
+        <h3>Notre avenir</h3>
+        <p>Le plus beau reste encore à écrire ensemble.</p>
+      </div>
+    </section>
+
+    <footer>
+      <div>Fait avec ❤️ pour Meyssanne</div>
+      <a href="#top" style="color:var(--accent);">Remonter en haut</a>
+    </footer>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const savedSkin = localStorage.getItem("hist_skin") || "cyber";
+    const savedMode = localStorage.getItem("hist_mode") || "dark";
+    document.body.dataset.skin = savedSkin;
+    document.body.dataset.mode = savedMode;
+    $("mode-btn").textContent = savedMode === "dark" ? "Mode clair" : "Mode sombre";
+
+    $("mode-btn").addEventListener("click", () => {
+      const next = document.body.dataset.mode === "dark" ? "light" : "dark";
+      document.body.dataset.mode = next;
+      localStorage.setItem("hist_mode", next);
+      $("mode-btn").textContent = next === "dark" ? "Mode clair" : "Mode sombre";
+    });
+
+    function spawnHeart() {
+      const el = document.createElement("div");
+      el.className = "fh";
+      el.textContent = ["❤️", "💖", "💕", "🌹"][Math.floor(Math.random() * 4)];
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.animationDuration = (3.5 + Math.random() * 3) + "s";
+      $("hearts").appendChild(el);
+      setTimeout(() => el.remove(), 6600);
+    }
+
+    $("love-btn").addEventListener("click", () => {
+      for (let i = 0; i < 16; i++) {
+        setTimeout(spawnHeart, i * 120);
+      }
+    });
+    setInterval(spawnHeart, 1400);
+  </script>
+</body>
+</html>
